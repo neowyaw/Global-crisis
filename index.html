@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Readiness Watch</title>
+<meta name="description" content="Bantay the watch-cat keeps an eye on 13 early-warning indicators for your household.">
+<meta name="theme-color" content="#FFF4EC">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Bantay">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFF4EC; --card:#FFFFFF; --ink:#3B2F4A; --soft:#8A7F98; --line:#F1E4DA;
+  --pink:#FF8FB1; --lilac:#9C88FF; --mint:#5CCF9B; --butter:#F5C33B; --peach:#FF9A4D; --coral:#FF5C77;
+  --r:22px; --shadow:0 6px 0 rgba(59,47,74,.06), 0 10px 30px rgba(59,47,74,.07);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,sans-serif;font-size:16px}
+body{background-image:radial-gradient(circle at 10% 0%,#FFE3EE 0,transparent 35%),radial-gradient(circle at 100% 20%,#E9E3FF 0,transparent 30%);min-height:100vh}
+h1,h2,h3,h4{font-family:Fredoka,Nunito,sans-serif;margin:0}
+button{font-family:inherit;cursor:pointer}
+a{color:var(--lilac);font-weight:700}
+#app{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(96px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand svg{width:46px;height:46px}
+.brand h1{font-size:21px}
+.brand small{color:var(--soft);font-weight:700;font-size:12px}
+.pill{font-size:12px;font-weight:800;padding:6px 10px;border-radius:99px;background:#fff;box-shadow:var(--shadow);white-space:nowrap}
+.card{background:var(--card);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);margin-bottom:14px;border:2px solid var(--line)}
+.card h3{font-size:18px;margin-bottom:8px}
+.warn{background:#FFF0F3;border-color:#FFD1DC}
+.demo{background:#F3EFFF;border-color:#DDD3FF;font-size:14px}
+.hero{text-align:center;background:linear-gradient(180deg,var(--lvbg),#fff 75%);border:2px solid var(--lv);border-radius:28px;padding:18px 16px 20px;box-shadow:var(--shadow);margin-bottom:14px;position:relative;overflow:hidden}
+.hero-cat svg{width:150px;height:150px}
+.bob svg{animation:bob 1.1s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
+.lvl{display:inline-block;background:var(--lv);color:#fff;font-weight:800;padding:5px 14px;border-radius:99px;font-size:13px;letter-spacing:.5px;margin:2px 0 8px}
+.hero h2{font-size:28px}
+.hero p{margin:6px 0 10px;color:var(--soft);font-weight:700}
+.meta{font-size:12.5px;color:var(--soft);margin-bottom:12px}
+.btn{border:0;background:var(--ink);color:#fff;font-weight:800;font-size:16px;padding:13px 22px;border-radius:16px;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.btn[disabled]{opacity:.55}
+.btn.pink{background:var(--pink)} .btn.lilac{background:var(--lilac)} .btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.btn.small{font-size:14px;padding:9px 14px;border-radius:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.alert-item{display:flex;gap:12px;align-items:center;padding:12px;border-radius:18px;background:#fff;border:2px solid var(--line);margin-bottom:10px;cursor:pointer;box-shadow:var(--shadow)}
+.alert-item .dot{width:44px;height:44px;flex:0 0 44px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:var(--lvbg)}
+.alert-item b{display:block;font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:16px;line-height:1.2}
+.alert-item small{color:var(--soft);font-weight:700}
+.unread{border-color:var(--pink)}
+.unread b::after{content:" • new";color:var(--pink);font-size:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:#fff;border-radius:18px;padding:12px;border:2px solid var(--line);box-shadow:var(--shadow);cursor:pointer;position:relative;min-height:96px}
+.tile .em{font-size:24px}
+.tile b{display:block;font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:15px;margin-top:4px;line-height:1.15}
+.tile .lv{position:absolute;top:10px;right:10px;font-size:11px;font-weight:800;color:#fff;padding:3px 8px;border-radius:99px}
+.tile .more{font-size:12.5px;color:var(--soft);margin:6px 0 0;display:none}
+.tile.open{grid-column:1/-1} .tile.open .more{display:block}
+label{display:block;font-weight:800;font-size:14px;margin:12px 0 5px}
+label small{color:var(--soft);font-weight:700}
+input,textarea,select{width:100%;padding:12px 13px;border-radius:14px;border:2px solid var(--line);font:inherit;background:#FFFBF8;color:var(--ink)}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--pink)}
+textarea{min-height:70px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.steps{margin:8px 0 0;padding-left:20px;font-size:14.5px}
+.steps li{margin:4px 0}
+.copy{display:flex;gap:6px}
+.copy input{font-family:ui-monospace,monospace;font-size:14px}
+.todo{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.todo:last-child{border:0}
+.todo input{width:22px;height:22px;flex:0 0 22px;accent-color:var(--pink);margin-top:1px}
+.todo.done span{text-decoration:line-through;color:var(--soft)}
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(528px,calc(100% - 24px));background:#fff;border-radius:24px;display:flex;justify-content:space-around;padding:8px;box-shadow:0 10px 30px rgba(59,47,74,.15);border:2px solid var(--line);z-index:5}
+.tabs button{border:0;background:none;font-size:22px;display:flex;flex-direction:column;align-items:center;padding:6px 12px;border-radius:16px;position:relative;color:var(--ink)}
+.tabs button span{font-size:11px;font-weight:800;margin-top:2px}
+.tabs button.on{background:#FFE8F0}
+.tabs i{position:absolute;top:2px;right:6px;background:var(--coral);color:#fff;font-style:normal;font-size:10px;font-weight:800;min-width:17px;height:17px;border-radius:9px;display:none;align-items:center;justify-content:center;padding:0 4px}
+.sheet{position:fixed;inset:0;background:rgba(59,47,74,.35);z-index:10;display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(3px)}
+.sheet.hidden{display:none}
+.sheet-card{background:var(--bg);width:100%;max-width:600px;max-height:92vh;overflow:auto;border-radius:28px 28px 0 0;padding:18px 16px calc(30px + env(safe-area-inset-bottom));position:relative;animation:up .25s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.x{position:sticky;top:0;float:right;border:0;background:#fff;border-radius:50%;width:38px;height:38px;font-size:16px;box-shadow:var(--shadow);z-index:2}
+.rep-head{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,var(--lvbg),#fff);border:2px solid var(--lv);border-radius:24px;padding:12px;margin:6px 0 14px}
+.rep-head svg{width:84px;height:84px;flex:0 0 84px}
+.kicker{font-size:10.5px;letter-spacing:1.2px;font-weight:800;color:var(--soft)}
+.rep-head h2{font-size:21px;line-height:1.15;margin:3px 0}
+.tiny{font-size:12.5px;color:var(--soft);font-weight:700}
+.chip{display:inline-block;color:#fff;font-weight:800;font-size:12px;padding:4px 10px;border-radius:99px;margin-top:6px}
+.tag{display:inline-block;background:#F4EEFF;color:#5B4CC9;font-weight:800;font-size:11.5px;padding:3px 9px;border-radius:99px;margin:2px 4px 2px 0}
+.sec h3{font-size:17px;margin:0 0 6px}
+.sec p{margin:0;line-height:1.5}
+.dev{background:#fff;border-radius:18px;border:2px solid var(--line);border-left:8px solid var(--lv);padding:12px 14px;margin:10px 0}
+.dev h4{font-size:17px;margin:6px 0 4px}
+dl{margin:8px 0;font-size:14.5px}
+dt{font-weight:800;margin-top:6px;font-size:12.5px;color:var(--soft);text-transform:uppercase;letter-spacing:.4px}
+dd{margin:2px 0 0}
+ul.acts{margin:6px 0;padding-left:20px} ul.acts li{margin:3px 0}
+.src{font-size:13px;margin-top:6px;word-break:break-word}
+.src a{display:block;margin:3px 0}
+details summary{cursor:pointer;font-weight:800;list-style:none}
+details summary::-webkit-details-marker{display:none}
+#toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-140%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:16px;font-weight:800;z-index:20;transition:transform .3s;max-width:90%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+#toast.show{transform:translate(-50%,0)}
+.paws{font-size:20px;letter-spacing:6px;animation:paw 1.2s steps(4) infinite}
+@keyframes paw{0%{opacity:.2}50%{opacity:1}100%{opacity:.2}}
+.empty{text-align:center;color:var(--soft);font-weight:700;padding:16px}
+.empty svg{width:110px;height:110px}
+.lock{position:fixed;inset:0;background:var(--bg);z-index:30;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
+.lock .card{max-width:380px;width:100%;text-align:center}
+.lock svg{width:120px;height:120px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="brand"><div id="miniCat"></div><div><h1>Readiness Watch</h1><small id="hello">with Bantay the watch-cat 🐾</small></div></div>
+    <span id="pill" class="pill">…</span>
+  </header>
+  <main id="view"><div class="empty"><div class="paws">🐾🐾🐾</div>Waking Bantay up…</div></main>
+</div>
+<nav class="tabs" id="tabs">
+  <button data-tab="home" class="on">🏠<span>Home</span></button>
+  <button data-tab="alerts">🔔<span>Alerts</span><i id="badge"></i></button>
+  <button data-tab="radar">🧭<span>Radar</span></button>
+  <button data-tab="setup">⚙️<span>Setup</span></button>
+</nav>
+<div id="sheet" class="sheet hidden" onclick="if(event.target===this)closeSheet()"><div class="sheet-card"><button class="x" onclick="closeSheet()">✕</button><div id="sheetBody"></div></div></div>
+<div id="toast"></div>
+
+<script>
+/* ===========================================================
+   🔗 PASTE YOUR APPS SCRIPT WEB APP URL HERE
+   (Deploy ▸ Web app ▸ copy the URL that ends in /exec)
+   Leave it as-is to preview the app in demo mode.
+   =========================================================== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbyGZbuv8khRLHDeLGKvLgJNQ0VI2VIOqKhVQaRL2tZ9xJ_Ydb2YRsA1pfqDx2jEMXD_/exec';
+
+const DEMO = !/^https:\/\/script\.google(usercontent)?\.com\//.test(API_URL);
+const CATS = [[1,'⚡','Power Grid'],[2,'🛡️','Cybersecurity'],[3,'💧','Water'],[4,'⛽','Fuel & Energy'],[5,'🚢','Ports & Shipping'],[6,'🌪️','Weather & Space'],[7,'🌾','Food Supply'],[8,'💊','Meds & Medical'],[9,'📡','Telecom & Payments'],[10,'🏛️','Gov. Continuity'],[11,'🌍','Global Conflict'],[12,'📣','Local Advisories'],[13,'🏦','Money & Banks']];
+const CATMAP = {}; CATS.forEach(c=>CATMAP[c[0]]={e:c[1],n:c[2]});
+const LV = {
+  GREEN:{c:'#5CCF9B',bg:'#E3F8EE',t:'All calm',s:'Nothing that changes your day. Purr-fect. 😺',e:'🟢'},
+  YELLOW:{c:'#F5C33B',bg:'#FFF6D9',t:'Heads up',s:'Stay aware — a few small, sensible precautions.',e:'🟡'},
+  ORANGE:{c:'#FF9A4D',bg:'#FFEBDD',t:'Get ready',s:'Something real is happening. Do the recommended steps.',e:'🟠'},
+  RED:{c:'#FF5C77',bg:'#FFE3E8',t:'Act now',s:'Follow official guidance right away.',e:'🔴'}
+};
+const NEWS = {c:'#B8AEC6',bg:'#F3EFF7',e:'📰',t:'News only'};
+const TREND = {improving:'🌤️ improving',stable:'➖ stable',deteriorating:'⛈️ worsening'};
+const S = {data:null, tab:'home', cache:{}, poll:null, first:true};
+const $ = id => document.getElementById(id);
+
+/* ---------- Bantay the watch-cat (original mascot) ---------- */
+function mascot(level, plain){
+  const c = (LV[level]||LV.GREEN).c;
+  return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+  ${plain?`<rect width="120" height="120" rx="28" fill="#FFF4EC"/>`:''}
+  <circle cx="60" cy="64" r="50" fill="${c}" opacity=".22"/>
+  <path d="M27 44 L31 13 L53 31 Z" fill="#FFE1C4" stroke="#3B2F4A" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M93 44 L89 13 L67 31 Z" fill="#FFE1C4" stroke="#3B2F4A" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M33 34 L35 21 L44 30 Z" fill="#FF8FB1"/><path d="M87 34 L85 21 L76 30 Z" fill="#FF8FB1"/>
+  <ellipse cx="60" cy="60" rx="39" ry="33" fill="#FFE1C4" stroke="#3B2F4A" stroke-width="3.5"/>
+  <path d="M48 30 q4 5 0 9 M60 28 v10 M72 30 q-4 5 0 9" stroke="#F2B98A" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <rect x="31" y="45" width="24" height="19" rx="8" fill="#9C88FF" stroke="#3B2F4A" stroke-width="3"/>
+  <rect x="65" y="45" width="24" height="19" rx="8" fill="#9C88FF" stroke="#3B2F4A" stroke-width="3"/>
+  <rect x="53" y="50" width="14" height="8" rx="3" fill="#7A66E6" stroke="#3B2F4A" stroke-width="2.5"/>
+  <circle cx="43" cy="54.5" r="5.5" fill="#CFF6FF" stroke="#3B2F4A" stroke-width="2.5"/>
+  <circle cx="77" cy="54.5" r="5.5" fill="#CFF6FF" stroke="#3B2F4A" stroke-width="2.5"/>
+  <circle cx="41" cy="52.5" r="1.8" fill="#fff"/><circle cx="75" cy="52.5" r="1.8" fill="#fff"/>
+  <ellipse cx="32" cy="73" rx="6" ry="3.6" fill="#FF8FB1" opacity=".75"/>
+  <ellipse cx="88" cy="73" rx="6" ry="3.6" fill="#FF8FB1" opacity=".75"/>
+  <path d="M56.5 70 L63.5 70 L60 74 Z" fill="#FF5C77" stroke="#3B2F4A" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M60 74 Q56 79 51.5 76 M60 74 Q64 79 68.5 76" stroke="#3B2F4A" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  <path d="M22 66 h-10 M23 72 l-10 3 M98 66 h10 M97 72 l10 3" stroke="#3B2F4A" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M34 89 Q60 101 86 89" stroke="${c}" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <circle cx="60" cy="99" r="6.5" fill="#F5C33B" stroke="#3B2F4A" stroke-width="2.8"/>
+  <path d="M57 100 h6" stroke="#3B2F4A" stroke-width="2" stroke-linecap="round"/>
+</svg>`;
+}
+
+/* ---------- helpers ---------- */
+const esc = x => String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl = u => /^https?:\/\//i.test(String(u||'')) ? esc(u) : '#';
+const fmt = iso => { if(!iso) return ''; const d=new Date(iso); return isNaN(d)?esc(iso):d.toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}); };
+const geo = s => [s.city,s.state,s.zip].filter(Boolean).join(', ') || 'your area';
+function toast(msg, ms){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'), ms||3200); }
+const token = () => localStorage.getItem('rw_token')||'';
+
+async function api(action, data){
+  if(DEMO) return demoApi(action, data||{});
+  const r = await fetch(API_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(Object.assign({action, token:token()}, data||{}))});
+  const j = await r.json();
+  if(!j.ok){ const e=new Error(j.error||'Something went wrong'); e.auth=!!j.auth; throw e; }
+  return j;
+}
+
+/* ---------- sign up / log in ---------- */
+let AUTH_MODE='signup', NEED_INVITE=false;
+async function showAuth(mode){
+  if(mode) AUTH_MODE=mode;
+  if(!$('lock')){ const d=document.createElement('div'); d.className='lock'; d.id='lock'; document.body.appendChild(d);
+    try{ NEED_INVITE=(await api('info')).invite; }catch(e){} }
+  const up=AUTH_MODE==='signup';
+  $('lock').innerHTML=`<div class="card">${mascot('GREEN')}<h2>${up?'Hi! I\'m Bantay 🐾':'Welcome back! 🐾'}</h2>
+   <p class="tiny" style="margin:6px 0 4px">${up?'Make your own account — your own household profile, alerts and phone pings.':'Log in with your email and PIN.'}</p>
+   <div style="text-align:left">
+   ${up?'<label>Your name</label><input id="aName" autocomplete="name">':''}
+   <label>Email</label><input id="aEmail" type="email" autocomplete="email" inputmode="email">
+   <label>PIN <small>(4+ characters — you'll use it to log in)</small></label><input id="aPin" type="password" autocomplete="${up?'new-password':'current-password'}">
+   ${up&&NEED_INVITE?'<label>Invite code</label><input id="aInvite" autocomplete="off">':''}
+   </div><br>
+   <button class="btn pink" style="width:100%" id="aBtn" onclick="doAuth()">${up?'Create my account':'Log in'}</button>
+   <p class="tiny" style="margin-top:12px">${up?'Already have an account? <a href="#" onclick="showAuth(\'login\');return false">Log in</a>':'New here? <a href="#" onclick="showAuth(\'signup\');return false">Create an account</a>'}</p>
+   ${up?'<p class="tiny" style="font-size:11px">Your info is saved in the app owner&#39;s Google Sheet so Bantay can check alerts for your area. You can delete your account anytime in Setup.</p>':''}</div>`;
+}
+async function doAuth(){
+  const v=id=>($(id)||{}).value||'';
+  const btn=$('aBtn'); btn.disabled=true; btn.textContent='One sec… 🐾';
+  try{
+    const d = AUTH_MODE==='signup'
+      ? await api('signup',{name:v('aName').trim(),email:v('aEmail').trim(),pin:v('aPin'),invite:v('aInvite').trim(),timezone:Intl.DateTimeFormat().resolvedOptions().timeZone})
+      : await api('login',{email:v('aEmail').trim(),pin:v('aPin')});
+    localStorage.setItem('rw_token',d.token);
+    $('lock').remove(); S.first=true; refresh();
+  }catch(e){ toast('😿 '+e.message,4500); btn.disabled=false; btn.textContent=AUTH_MODE==='signup'?'Create my account':'Log in'; }
+}
+async function logout(){
+  try{ await api('logout'); }catch(e){}
+  Object.keys(localStorage).filter(k=>k.startsWith('rw_')&&k!=='rw_hideInstall').forEach(k=>localStorage.removeItem(k));
+  location.reload();
+}
+async function deleteAccount(){
+  if(!confirm('Delete your account and all your reports? This can\'t be undone.')) return;
+  try{ await api('deleteAccount'); toast('Account deleted. Bye for now 🐾'); setTimeout(logout,1200); }catch(e){ toast('😿 '+e.message); }
+}
+async function shareApp(){
+  const url=location.href.split('#')[0];
+  const text='Bantay 🐾 watches weather, power, water, money and more for your household and pings your phone. Make your own account here:';
+  try{ if(navigator.share){ await navigator.share({title:'Readiness Watch',text,url}); return; } }catch(e){ return; }
+  try{ await navigator.clipboard.writeText(text+' '+url); toast('Link copied! 📋'); }catch(e){ prompt('Copy this link:',url); }
+}
+
+/* ---------- data ---------- */
+const isRunning = () => S.data && (S.data.status==='running'||S.data.status==='queued');
+const alerts = () => (S.data.reports||[]).filter(r=>r.type!=='quiet');
+
+async function refresh(silent){
+  try{
+    const d = await api('state');
+    S.data = d;
+    if(d.latest) S.cache[d.latest.id]=d.latest;
+    if(d.latestAlert) S.cache[d.latestAlert.id]=d.latestAlert;
+    checkNew();
+    render();
+    if(S.first){ S.first=false; if(!d.settings.city && !d.settings.zip){ go('setup'); toast('Welcome! Let\'s set up your household first 🏡',4000);} }
+  }catch(e){
+    if(e.auth){ localStorage.removeItem('rw_token'); showAuth('login'); return; }
+    if(!silent) toast('😿 '+e.message, 5000);
+  }
+  clearTimeout(S.poll);
+  S.poll = setTimeout(()=>refresh(true), isRunning()?10000:120000);
+}
+
+function checkNew(){
+  const a = alerts();
+  const unread = a.filter(r=>r.read!=='yes').length;
+  const b=$('badge'); b.textContent=unread; b.style.display=unread?'flex':'none';
+  try{ if(navigator.setAppBadge){ unread?navigator.setAppBadge(unread):navigator.clearAppBadge(); } }catch(e){}
+  const newest = a[0] && a[0].id;
+  const seen = localStorage.getItem('rw_seen');
+  if(newest && newest!==seen){
+    if(seen!==null){
+      const m = LV[a[0].overall]||LV.GREEN;
+      toast(`🔔 ${m.e} New alert from Bantay: ${a[0].title}`, 6000);
+      try{ navigator.vibrate && navigator.vibrate([120,60,120]); }catch(e){}
+      try{ if(window.Notification && Notification.permission==='granted') new Notification('Readiness Watch '+m.e, {body:a[0].title}); }catch(e){}
+    }
+    localStorage.setItem('rw_seen', newest);
+  }
+  if(seen===null && !newest) localStorage.setItem('rw_seen','');
+}
+
+/* ---------- render ---------- */
+function go(tab){ S.tab=tab; document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab)); render(); window.scrollTo({top:0,behavior:'smooth'}); }
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
+
+function render(){
+  if(!S.data) return;
+  const L = S.data.latest; const lv=(L&&L.overall)||'GREEN';
+  $('miniCat').innerHTML = mascot(lv);
+  if(S.data.user && S.data.user.name) $('hello').textContent='Hi '+S.data.user.name.split(' ')[0]+'! Bantay is on watch 🐾';
+  $('pill').innerHTML = isRunning()? '🐾 on patrol' : (LV[lv].e+' '+lv);
+  const v = $('view');
+  v.innerHTML = ({home:renderHome, alerts:renderAlerts, radar:renderRadar, setup:renderSetup})[S.tab]();
+  if(S.tab==='setup') bindSetup();
+}
+
+function demoBanner(){ return DEMO?`<div class="card demo">🧪 <b>Demo mode</b> — sample data only, not real alerts. Paste your Apps Script URL into <code>API_URL</code> in index.html to go live.</div>`:''; }
+
+function installCard(){
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if(standalone || localStorage.getItem('rw_hideInstall')) return '';
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  return `<div class="card" style="background:#FFF0F6;border-color:#FFD0E1">
+   <div class="row" style="justify-content:space-between"><h3>📲 Put Bantay on your home screen</h3><button class="btn ghost small" onclick="localStorage.setItem('rw_hideInstall',1);render()">Later</button></div>
+   ${S.installEvt?`<button class="btn pink" onclick="doInstall()">Install app</button>`:
+     ios?`<ol class="steps"><li>Open this page in <b>Safari</b></li><li>Tap the <b>Share</b> button <span style="font-size:18px">⬆️</span></li><li>Tap <b>Add to Home Screen</b> ➕ then <b>Add</b></li></ol>`:
+     `<ol class="steps"><li>Open this page in <b>Chrome</b></li><li>Tap the <b>⋮</b> menu (top right)</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b></li></ol>`}
+  </div>`;
+}
+
+function renderHome(){
+  const d=S.data, L=d.latest, lv=(L&&L.overall)||'GREEN', m=LV[lv], run=isRunning();
+  const A = d.latestAlert;
+  let h = demoBanner() + installCard();
+  h += `<section class="hero" style="--lv:${m.c};--lvbg:${m.bg}">
+    <div class="hero-cat ${run?'bob':''}">${mascot(lv)}</div>
+    <div class="lvl">${m.e} ${lv}</div>
+    <h2>${run?'On patrol…':(L?m.t:'Hello there!')}</h2>
+    <p>${run?'Bantay is sniffing through all 13 areas. This takes about a minute ☕':(L?m.s:'No checks yet. Finish Setup and I\'ll do your first full baseline check.')}</p>
+    ${run?'<div class="paws">🐾🐾🐾🐾</div>':''}
+    <div class="meta">Last check: <b>${d.lastRun?fmt(d.lastRun):'never'}</b> · Daily report: <b>${d.triggerOn?'8:30 AM ✓':'not set yet'}</b>${d.urgentOn?' · Urgent watch: <b>every 30 min ✓</b>':''}</div>
+    <button class="btn" onclick="runNow()" ${run?'disabled':''}>${run?'Checking…':'🔍 Check now'}</button>
+  </section>`;
+  if(d.lastError) h+=`<div class="card warn">😿 <b>Last run had a hiccup:</b> ${esc(d.lastError)}</div>`;
+  if(A){
+    const am=LV[A.overall]||LV.GREEN;
+    h+=`<h3 style="margin:4px 4px 10px">Latest alert</h3>${alertItem({id:A.id,overall:A.overall,title:A.title,created:A.created,type:A.type,read:A.read})}`;
+    const todos=[].concat((A.actions||{}).immediate||[],(A.actions||{}).within72h||[]);
+    if(todos.length){
+      const done=JSON.parse(localStorage.getItem('rw_todo_'+A.id)||'{}');
+      h+=`<div class="card"><h3>✅ Your little to-do list</h3>${todos.map((t,i)=>`<label class="todo ${done[i]?'done':''}" style="margin:0;font-weight:700"><input type="checkbox" ${done[i]?'checked':''} onchange="tick('${A.id}',${i},this)"><span>${esc(t)}</span></label>`).join('')}</div>`;
+    }
+    if(A.bottomLine) h+=`<div class="card" style="--lv:${am.c}"><h3>💬 Bottom line</h3><p style="margin:0;line-height:1.5">${esc(A.bottomLine)}</p></div>`;
+  }
+  return h;
+}
+function tick(id,i,el){ const k='rw_todo_'+id; const o=JSON.parse(localStorage.getItem(k)||'{}'); o[i]=el.checked; localStorage.setItem(k,JSON.stringify(o)); el.parentElement.classList.toggle('done',el.checked); if(el.checked) toast('Good job! 🐾'); }
+
+function alertItem(r){
+  const m=LV[r.overall]||LV.GREEN;
+  const kind = r.type==='baseline'?'📋 Baseline':r.type==='quiet'?'😴 Quiet check':'🔔 Alert';
+  return `<div class="alert-item ${r.type!=='quiet'&&r.read!=='yes'?'unread':''}" style="--lvbg:${m.bg}" onclick="openReport('${esc(r.id)}')">
+    <div class="dot">${m.e}</div><div style="flex:1;min-width:0"><b>${esc(r.title)}</b><small>${kind} · ${fmt(r.created)}</small></div><span style="font-size:20px">›</span></div>`;
+}
+
+function renderAlerts(){
+  const a=alerts(), q=(S.data.reports||[]).filter(r=>r.type==='quiet');
+  let h=demoBanner()+`<h2 style="margin:0 4px 4px">Alerts 🔔</h2><p class="tiny" style="margin:0 4px 12px">Bantay only pings you when something genuinely new and credible happens.</p>`;
+  h += a.length? a.map(alertItem).join('') : `<div class="empty">${mascot('GREEN')}<br>No alerts yet. That's a good thing!</div>`;
+  if(q.length) h+=`<details class="card" style="margin-top:12px"><summary>😴 ${q.length} quiet check${q.length>1?'s':''} — nothing new ›</summary><div style="margin-top:10px">${q.slice(0,30).map(alertItem).join('')}</div></details>`;
+  return h;
+}
+
+function renderRadar(){
+  const L=S.data.latest; const cats={}; ((L&&L.categories)||[]).forEach(c=>cats[c.id]=c);
+  let h=demoBanner()+`<h2 style="margin:0 4px 4px">Radar 🧭</h2><p class="tiny" style="margin:0 4px 12px">All 13 areas as of ${L?fmt(L.created):'—'}. 🏛️ = official government data · 📰 = news watch (trusted outlets, needs 2+ sources, can only reach YELLOW). Tap a tile.</p><div class="grid">`;
+  CATS.forEach(([id,e,n])=>{
+    const c=cats[id]; const lv=c?c.level:null; const m=LV[lv]||null; const news=c&&c.tracked==='news';
+    h+=`<div class="tile" onclick="if(!event.target.closest('a'))this.classList.toggle('open')">
+      <span class="lv" style="background:${m?m.c:NEWS.c}">${lv||(news?'NEWS':'—')}</span>
+      <div class="em">${e}</div><b>${n}</b><small style="font-size:11px;font-weight:800;color:var(--soft)">${c?(c.tracked==='news'?'📰 news watch':'🏛️ official'):''}</small>
+      <div class="more">${c?esc(c.summary):'Not checked yet.'}
+      ${c&&c.actions&&c.actions.length?'<br><b>Prep:</b> '+c.actions.map(esc).join(' · '):''}
+      ${c?heads(c.headlines):''}</div></div>`;
+  });
+  return h+'</div>';
+}
+
+function renderSetup(){
+  const s=S.data.settings||{};
+  const tz=s.timezone||Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const topic=s.ntfyTopic||('bantay-'+Math.random().toString(36).slice(2,8)+Math.random().toString(36).slice(2,8));
+  return demoBanner()+`<h2 style="margin:0 4px 12px">Setup ⚙️</h2>
+  <form id="setupForm" onsubmit="return false">
+  <div class="card"><h3>🏡 Your household</h3>
+    <label>Your name <small>(optional)</small></label><input name="name" value="${esc(s.name)}">
+    <div class="two"><div><label>City</label><input name="city" value="${esc(s.city)}" required></div><div><label>State</label><input name="state" value="${esc(s.state)}"></div></div>
+    <div class="two"><div><label>ZIP code</label><input name="zip" value="${esc(s.zip)}" inputmode="numeric"></div><div><label>Country</label><input name="country" value="${esc(s.country||'USA')}"></div></div>
+    <label>People in household</label><input name="householdSize" type="number" min="1" value="${esc(s.householdSize)}">
+    <label>Special vulnerabilities <small>(e.g. medical devices, insulin, infants, elderly, pets)</small></label><textarea name="vulnerabilities">${esc(s.vulnerabilities)}</textarea>
+    <label>Backup power <small>(solar, generator, battery…)</small></label><input name="backupPower" value="${esc(s.backupPower)}" placeholder="e.g. none / 2kW generator / solar + Powerwall">
+    <label>Other places to watch <small>(one city or ZIP per line — e.g. family)</small></label><textarea name="watchPlaces" placeholder="Houston, TX&#10;60601">${esc(s.watchPlaces)}</textarea>
+    <label>Medicines to watch <small>(one per line — checked on the FDA shortage list)</small></label><textarea name="watchMeds" placeholder="insulin&#10;amoxicillin">${esc(s.watchMeds)}</textarea>
+    <label>Time zone <small>(daily report at 8:30 AM here)</small></label><input name="timezone" value="${esc(tz)}">
+    <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" name="urgentChecks" style="width:22px;height:22px" ${s.urgentChecks!=='no'?'checked':''}> Urgent watch every 30 min <small>(pings only for new orange/red weather &amp; emergency alerts)</small></label>
+  </div>
+  <div class="card"><h3>🔔 Phone notifications</h3>
+    <p class="tiny" style="margin:0">Bantay pings your phone through the free <b>ntfy</b> app — works on Android and iPhone, even when this app is closed.</p>
+    <ol class="steps">
+      <li>Install <b>ntfy</b> from the <a href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener">Play Store</a> or <a href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener">App Store</a></li>
+      <li>Open it, tap <b>＋</b> and subscribe to this secret topic:</li>
+    </ol>
+    <div class="copy"><input name="ntfyTopic" id="topicIn" value="${esc(topic)}"><button type="button" class="btn small lilac" onclick="copyTopic()">Copy</button></div>
+    <p class="tiny">Keep the topic secret-ish — anyone who knows it can read the pings.</p>
+    <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" name="notifyEmail" style="width:22px;height:22px" ${s.notifyEmail==='yes'?'checked':''}> Also email me the full report</label>
+    <input name="email" type="email" value="${esc(s.email)}" placeholder="Email for reports">
+    <input type="hidden" name="appUrl" value="${esc(location.href.split('#')[0])}">
+    <div class="row" style="margin-top:12px"><button type="button" class="btn small ghost" onclick="testPing()">📨 Send test ping</button><button type="button" class="btn small ghost" onclick="askNotif()">🔔 Pop-ups while app is open</button></div>
+  </div>
+  <button class="btn pink" style="width:100%;font-size:17px" onclick="saveSetup()">💾 Save & start watching</button>
+  </form>
+  <div class="card" style="margin-top:14px"><h3>🔍 Where Bantay looks</h3><p class="tiny" style="margin:0">No AI and no API key. <b>🏛️ Official:</b> National Weather Service, NOAA Space Weather, FEMA, FDIC failed banks, CISA, FDA shortages (your medicines), Federal Register, State Dept travel advisories. <b>📰 News watch:</b> grid, water, fuel, shipping, food and phone/payment outages are watched with fixed alarm-phrase rules on headlines from trusted outlets — it needs 2+ outlets to raise a 🟡, and news can never make it 🟠 or 🔴.</p></div>
+  <div class="card" style="background:#F3EFFF;border-color:#DDD3FF"><h3>💌 Share Bantay</h3><p class="tiny" style="margin:0 0 10px">Send the app to family and friends — each person makes their own account with their own location, alerts and phone pings.</p><button class="btn small lilac" onclick="shareApp()">Share the app link</button></div>
+  <div class="card"><h3>👤 Your account</h3><p class="tiny" style="margin:0 0 10px">${esc((S.data.user||{}).email||'')}</p><div class="row"><button class="btn small ghost" onclick="logout()">Log out</button><button class="btn small ghost" style="color:#C2456E" onclick="deleteAccount()">Delete my account</button></div></div>`;
+}
+function bindSetup(){}
+function copyTopic(){ const i=$('topicIn'); i.select(); try{navigator.clipboard.writeText(i.value);}catch(e){document.execCommand('copy');} toast('Copied! Paste it in ntfy 📋'); }
+
+async function saveSetup(){
+  const f=$('setupForm'); const fd=new FormData(f); const o={};
+  ['name','city','state','zip','country','householdSize','vulnerabilities','backupPower','watchPlaces','watchMeds','timezone','ntfyTopic','email','appUrl'].forEach(k=>o[k]=(fd.get(k)||'').toString().trim());
+  o.notifyEmail = f.notifyEmail.checked?'yes':'no';
+  o.urgentChecks = f.urgentChecks.checked?'yes':'no';
+  if(!o.city && !o.zip) return toast('Please add at least your city or ZIP 🏡');
+  try{
+    toast('Saving… 🐾');
+    const d = await api('saveSettings',{settings:o});
+    S.data=Object.assign(S.data,d);
+    if(!S.data.baselineDone && !(S.data.reports||[]).length){
+      toast('Saved! Starting your first full baseline check 🔍',4500);
+      await runNow(true);
+    } else toast('Saved! Daily report at 8:30 AM ✓');
+    go('home');
+  }catch(e){ toast('😿 '+e.message,5000); }
+}
+async function testPing(){ try{ const r=await api('testNotify'); toast(r.sent&&r.sent.length?'Sent to: '+r.sent.join(' + ')+' 📨':'Save your ntfy topic or email first, then test 🙂',4500);}catch(e){toast('😿 '+e.message);} }
+async function askNotif(){
+  if(!window.Notification) return toast('This browser only supports the ntfy pings 🙂');
+  const p=await Notification.requestPermission(); toast(p==='granted'?'Pop-ups on while the app is open ✓':'No worries — ntfy will still ping you');
+}
+
+async function runNow(quiet){
+  try{
+    const r=await api('runNow');
+    if(r.note) toast(r.note); else if(!quiet) toast('Bantay is off on patrol! 🐾 Back in about a minute.',4500);
+    S.data.status=r.status||'queued'; render();
+    clearTimeout(S.poll); S.poll=setTimeout(()=>refresh(true),10000);
+  }catch(e){ toast('😿 '+e.message,5000); }
+}
+
+/* ---------- report detail ---------- */
+async function openReport(id){
+  $('sheet').classList.remove('hidden'); document.body.style.overflow='hidden';
+  $('sheetBody').innerHTML='<div class="empty"><div class="paws">🐾🐾🐾</div>Fetching report…</div>';
+  try{
+    let r=S.cache[id];
+    if(!r){ r=(await api('report',{id})).report; S.cache[id]=r; }
+    if(!r) throw new Error('Report not found');
+    $('sheetBody').innerHTML=reportHTML(r);
+    const meta=(S.data.reports||[]).find(x=>x.id===id);
+    if(meta && meta.read!=='yes' && meta.type!=='quiet'){ meta.read='yes'; checkNew(); api('markRead',{id}).catch(()=>{}); }
+  }catch(e){ $('sheetBody').innerHTML='<div class="empty">😿 '+esc(e.message)+'</div>'; }
+}
+function closeSheet(){ $('sheet').classList.add('hidden'); document.body.style.overflow=''; if(S.tab!=='setup') render(); }
+
+const list = a => (a&&a.length)?'<ul class="acts">'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class="tiny">—</p>';
+const sources = a => (a&&a.length)?'<div class="src">📎 '+a.map(s=>`<a href="${safeUrl(s.url)}" target="_blank" rel="noopener">${esc(s.title)}${s.date?' · '+esc(s.date):''}</a>`).join('')+'</div>':'';
+const heads = a => (a&&a.length)?'<div class="src">📰 <b>Latest headlines (not verified)</b>'+a.map(x=>`<a href="${safeUrl(x.url)}" target="_blank" rel="noopener">${esc(x.title)}${x.source?' · '+esc(x.source):''}</a>`).join('')+'</div>':'';
+const sec = (t,b) => `<div class="card sec"><h3>${t}</h3>${b}</div>`;
+const para = t => `<p>${esc(t)}</p>`;
+
+function devHTML(d){
+  const m=LV[d.level]||LV.GREEN, c=CATMAP[d.category]||{e:'📌',n:'Other'};
+  return `<div class="dev" style="--lv:${m.c}">
+    <span class="chip" style="background:${m.c};margin:0">${m.e} ${esc(d.level)}</span> <span class="tag">${c.e} ${esc(c.n)}</span> <span class="tag">${TREND[d.trend]||esc(d.trend)}</span>
+    <h4>${esc(d.title)}</h4>${d.classification?`<span class="tag" style="background:#FFF0F6;color:#C2456E">${esc(d.classification)}</span>`:''}
+    <dl><dt>What happened</dt><dd>${esc(d.what)}</dd><dt>When</dt><dd>${esc(d.when)}</dd>
+    <dt>Independently confirmed</dt><dd>${esc(d.confirmed)}</dd><dt>Still uncertain</dt><dd>${esc(d.uncertain)}</dd>
+    <dt>For your household</dt><dd>${esc(d.household)}</dd></dl>
+    ${d.actions&&d.actions.length?'<b>What to do</b>'+list(d.actions):''}${sources(d.sources)}</div>`;
+}
+
+function catHTML(c){
+  const m=LV[c.level]||NEWS, k=CATMAP[c.id]||{e:'📌',n:''};
+  return `<details class="dev" style="--lv:${m.c}"><summary>${k.e} <b>${esc(k.n)}</b> <span class="chip" style="background:${m.c};margin:0 0 0 6px">${esc(c.level||(c.tracked==='news'?'NEWS':'UNKNOWN'))}</span> ›</summary>
+   <dl><dt>Current conditions</dt><dd>${esc(c.summary)}</dd>${c.recent?`<dt>Recent developments</dt><dd>${esc(c.recent)}</dd>`:''}
+   ${c.vulnerabilities?`<dt>Vulnerabilities & unresolved risks</dt><dd>${esc(c.vulnerabilities)}</dd>`:''}
+   ${c.relevance?`<dt>Relevance to you</dt><dd>${esc(c.relevance)}</dd>`:''}</dl>
+   ${c.actions&&c.actions.length?'<b>Preparedness</b>'+list(c.actions):''}${sources(c.sources)}${heads(c.headlines)}</details>`;
+}
+
+function reportHTML(r){
+  const m=LV[r.overall]||LV.GREEN, s=S.data.settings||{};
+  let h=`<div class="rep-head" style="--lv:${m.c};--lvbg:${m.bg}">${mascot(r.overall)}<div>
+    <div class="kicker">GLOBAL CONFLICT & READINESS WATCH</div><h2>${esc(r.title)}</h2>
+    <div class="tiny">📅 ${fmt(r.created)} · 📍 ${esc(geo(s))}</div>
+    <span class="chip" style="background:${m.c}">${m.e} Overall: ${esc(r.overall)}</span></div></div>`;
+  if(r.type==='quiet') h+=`<div class="card">😴 Quiet check — nothing meaningful and new since the last report, so no ping was sent.</div>`;
+  if(r.executiveSummary) h+=sec('1. Executive Summary 📝',para(r.executiveSummary));
+  if(r.type!=='quiet' || (r.developments||[]).length) h+=sec('2. Verified New Developments 🔎',(r.developments||[]).length?r.developments.map(devHTML).join(''):para('No new developments in this report.'));
+  if(r.financial) h+=sec('3. Economic & Financial Implications 🏦',para(r.financial));
+  if(r.regional) h+=sec('4. Regional & Household Impact 🏡',para(r.regional));
+  const a=r.actions;
+  if(a && (a.immediate.length||a.within72h.length||a.monitor.length||a.notNecessary.length)){
+    h+=sec('5. Recommended Actions ✅',`<b>🚨 Immediate</b>${list(a.immediate)}<b>⏰ Within 24–72 hours</b>${list(a.within72h)}<b>👀 Keep monitoring</b>${list(a.monitor)}<b>🙅 Not necessary right now</b>${list(a.notNecessary)}`);
+  }
+  if(r.bottomLine) h+=sec('6. Bottom Line 💬',para(r.bottomLine));
+  if(r.categories&&r.categories.length) h+=sec(r.type==='baseline'?'All 13 categories — baseline 🧭':'Category status 🧭', r.categories.map(catHTML).join(''));
+  h+=sec('7. Verification Limitations ⚠️', (r.limitations&&r.limitations.length?list(r.limitations):para('None reported.'))+'<p class="tiny" style="margin-top:6px">Not being able to verify something never means conditions are normal.</p>');
+  if(r.searched&&r.searched.length) h+=`<details class="card"><summary>🔗 ${r.searched.length} pages Bantay searched ›</summary>${sources(r.searched)}</details>`;
+  return h;
+}
+
+/* ---------- installable app (Android + iPhone) ---------- */
+window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); S.installEvt=e; render(); });
+window.addEventListener('appinstalled', ()=>{ S.installEvt=null; toast('Bantay moved into your home screen! 🏠🐾'); render(); });
+async function doInstall(){ if(!S.installEvt) return; S.installEvt.prompt(); await S.installEvt.userChoice; S.installEvt=null; render(); }
+
+function svgToPng(svg, size){
+  return new Promise(res=>{
+    const img=new Image();
+    img.onload=()=>{ const c=document.createElement('canvas'); c.width=c.height=size; c.getContext('2d').drawImage(img,0,0,size,size); res(c.toDataURL('image/png')); };
+    img.onerror=()=>res('');
+    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  });
+}
+async function setupPWA(){
+  const svg=mascot('GREEN',true);
+  const [p192,p512,p180]=await Promise.all([svgToPng(svg,192),svgToPng(svg,512),svgToPng(svg,180)]);
+  const base=location.href.split('#')[0].split('?')[0];
+  const manifest={name:'Readiness Watch',short_name:'Bantay',description:'Household early-warning watch',
+    start_url:base,scope:base.replace(/[^/]*$/,''),display:'standalone',background_color:'#FFF4EC',theme_color:'#FFF4EC',
+    icons:[{src:p192,sizes:'192x192',type:'image/png'},{src:p512,sizes:'512x512',type:'image/png',purpose:'any'},{src:p512,sizes:'512x512',type:'image/png',purpose:'maskable'}]};
+  const ml=document.createElement('link'); ml.rel='manifest'; ml.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(manifest)); document.head.appendChild(ml);
+  const al=document.createElement('link'); al.rel='apple-touch-icon'; al.href=p180; document.head.appendChild(al);
+  const fl=document.createElement('link'); fl.rel='icon'; fl.href=p192; document.head.appendChild(fl);
+}
+
+/* ---------- demo data ---------- */
+function demoState(){
+  if(S._demo) return S._demo;
+  const now=new Date().toISOString();
+  const saved=JSON.parse(localStorage.getItem('rw_demo_settings')||'null');
+  const rep={id:'demo1',created:now,type:'baseline',overall:'YELLOW',title:'Sample: winter storm watch nearby',read:'',
+    executiveSummary:'DEMO — not real. This is what a report looks like: a sample winter storm watch could bring outages for a day or two; everything else is routine.',
+    developments:[{category:6,title:'Sample winter storm watch for your county',what:'Example only: the local weather office issues a winter storm watch.',when:'Sample date',confirmed:'Example: official forecast product.',uncertain:'Example: exact snow and ice totals.',classification:'Official warning',level:'YELLOW',trend:'deteriorating',household:'Possible short power outage; slick roads.',actions:['Charge phones and power banks','Check flashlight batteries'],isNew:true,sources:[]}],
+    categories:CATS.map(c=>{const nw=[1,3,4,5,7,9].includes(c[0]);return {id:c[0],tracked:nw?'news':'official',level:c[0]===6?'YELLOW':'GREEN',summary:c[0]===6?'Sample: 1 NWS alert active for your area.':(nw?'Sample: news watch — nothing corroborated in the last 48 hours.':'Sample: routine.'),actions:c[0]===6?['Charge power banks']:[],sources:[],headlines:nw?[{title:'Sample headline for this area',source:'Example News',url:'#'}]:[]};}),
+    financial:'Sample: no signs of systemic stress in this demo.',regional:'Sample: storm could affect local roads and power for 1–2 days.',
+    actions:{immediate:[],within72h:['Charge power banks','Refill prescriptions due within 7 days'],monitor:['Weather service updates'],notNecessary:['Buying extra fuel cans','Withdrawing cash beyond your normal reserve']},
+    bottomLine:'Keep your normal routine — just do light storm prep.',limitations:['Demo mode — no live checks were made.'],searched:[]};
+  S._demo={ok:true,user:{name:'Demo',email:'demo@example.com'},settings:saved||{city:'',zip:''},status:'idle',lastRun:now,lastError:'',triggerOn:true,urgentOn:true,baselineDone:true,hasKey:true,
+    reports:[{id:'demo1',created:now,type:'baseline',overall:'YELLOW',title:rep.title,read:''}],latest:rep,latestAlert:rep};
+  return S._demo;
+}
+async function demoApi(action,data){
+  const st=demoState();
+  if(action==='state') return st;
+  if(action==='report') return {ok:true,report:st.latest};
+  if(action==='saveSettings'){ localStorage.setItem('rw_demo_settings',JSON.stringify(data.settings)); st.settings=data.settings; return st; }
+  if(action==='markRead'){ st.reports[0].read='yes'; return {ok:true}; }
+  if(action==='runNow') throw new Error('Demo mode — paste your Apps Script URL into index.html to run real checks');
+  if(action==='testNotify') throw new Error('Demo mode — connect Code.gs to send real pings');
+  if(action==='logout'||action==='deleteAccount') return {ok:true};
+  return {ok:true};
+}
+
+/* ---------- start ---------- */
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) refresh(true); });
+setupPWA();
+if(!DEMO && !token()) showAuth('signup'); else refresh();
+</script>
+</body>
+</html>
